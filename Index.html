@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta name="google-site-verification" content="huSOE94x9zbTLdK_1WNYEJP7KMC1_L6mybJw0-q1nnY" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GenovaOne - Equipamentos Esportivos</title>
+<style>
+
+
+  :root {
+    --primary-color: #2e2e2e;
+    --secondary-color: #000000;
+    --accent-green: #00cc00;
+    --accent-red: #ff3333;
+    --text-light: #ffffff;
+    --transition-speed: 0.3s;
+  }
+  
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  
+  body {
+    margin: 0;
+    background-color: var(--primary-color);
+    font-family: Arial, sans-serif;
+    color: var(--text-light);
+    text-align: center;
+    overflow-x: hidden;
+  }
+
+  /* Cabeçalho */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 20px;
+    background: linear-gradient(to right, black, white);
+    position: relative;
+    z-index: 1200;
+    height: 60px;
+  }
+
+  .menu-btn {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 30px;
+    height: 24px;
+    cursor: pointer;
+    z-index: 1300;
+  }
+
+  .menu-btn span {
+    display: block;
+    height: 4px;
+    width: 100%;
+    border-radius: 2px;
+    transition: var(--transition-speed) ease;
+  }
+
+  .menu-btn span:nth-child(1) { background: var(--accent-green); }
+  .menu-btn span:nth-child(2) { background: var(--text-light); }
+  .menu-btn span:nth-child(3) { background: var(--accent-red); }
+
+  .menu-btn.active span:nth-child(1) { 
+    transform: rotate(45deg) translate(5px, 5px); 
+  }
+  .menu-btn.active span:nth-child(2) { 
+    opacity: 0; 
+  }
+  .menu-btn.active span:nth-child(3) { 
+    transform: rotate(-45deg) translate(6px, -6px); 
+  }
+
+  /* Estilo do Menu */
+  .menu {
+    position: fixed;
+    top: 60px;
+    left: 0;
+    width: 200px;
+    height: calc(100vh - 60px);
+    background: var(--primary-color);
+    display: none;
+    flex-direction: column;
+    align-items: flex-start;
+    z-index: 1200;
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.5);
+    transition: transform var(--transition-speed) ease;
+    transform: translateX(-100%);
+  }
+
+  .menu.active {
+    display: flex;
+    transform: translateX(0);
+  }
+
+  .menu ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    width: 100%;
+  }
+
+  .menu li {
+    border-bottom: 1px solid #444;
+    width: 100%;
+    text-align: left;
+  }
+
+  .menu li a {
+    display: block;
+    padding: 15px;
+    text-decoration: none;
+    font-size: 18px;
+    transition: var(--transition-speed);
+  }
+
+  /* Cores individuais */
+  .menu li a.inicio { color: var(--accent-green); }
+  .menu li a.produtos { color: var(--text-light); }
+  .menu li a.sobre { color: var(--text-light); }
+  .menu li a.carrinho { color: var(--accent-red); }
+
+  .menu li a:hover {
+    background: #444;
+    padding-left: 20px;
+  }
+
+  .search-text {
+    font-size: 20px;
+    font-weight: bold;
+    color: black;
+    text-shadow: 0 0 2px white;
+  }
+
+  /* Container principal */
+  .main-content {
+    padding: 20px;
+    min-height: calc(100vh - 180px);
+  }
+
+  /* Carrossel de produtos */
+  .carousel-container {
+    position: relative;
+    margin: 40px auto;
+    width: 100%;
+    max-width: 400px;
+    overflow: hidden;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  }
+
+  .carousel {
+    display: flex;
+    transition: transform 0.5s ease-in-out;
+  }
+
+  .carousel img {
+    width: 100%;
+    flex-shrink: 0;
+    height: 300px;
+    object-fit: cover;
+  }
+
+  .carousel-controls {
+    position: absolute;
+    top: 50%;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    transform: translateY(-50%);
+    z-index: 10;
+  }
+
+  .carousel-control {
+    background: rgba(0, 0, 0, 0.5);
+    color: white;
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    font-size: 20px;
+    cursor: pointer;
+    margin: 0 10px;
+    transition: background var(--transition-speed);
+  }
+
+  .carousel-control:hover {
+    background: rgba(0, 0, 0, 0.8);
+  }
+
+  .carousel-indicators {
+    display: flex;
+    justify-content: center;
+    margin-top: 15px;
+    gap: 8px;
+  }
+
+  .indicator {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.5);
+    cursor: pointer;
+    transition: background var(--transition-speed);
+  }
+
+  .indicator.active {
+    background: var(--text-light);
+  }
+
+  /* Botão flutuante */
+  .help-btn {
+    position: fixed;
+    top: 240px;
+    left: 20px;
+    background-color: white;
+    color: black;
+    font-size: 24px;
+    font-weight: bold;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    z-index: 1000;
+    border: none;
+    transition: all var(--transition-speed) ease;
+  }
+
+  .help-btn:hover {
+    background-color: #f0f0f0;
+    transform: scale(1.1);
+  }
+
+  .help-btn .tooltip {
+    visibility: hidden;
+    width: 180px;
+    background-color: #2f3640;
+    color: white;
+    text-align: center;
+    padding: 10px;
+    border-radius: 6px;
+    position: absolute;
+    bottom: 60px;
+    left: 0;
+    opacity: 0;
+    transition: opacity var(--transition-speed);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .help-btn:hover .tooltip {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  /* Carrossel de depoimentos */
+  .testimonials {
+    margin: 40px auto;
+    padding: 20px;
+    max-width: 100%;
+    text-align: center;
+  }
+
+  .testimonials h2 {
+    font-size: 24px;
+    margin-bottom: 25px;
+    color: var(--text-light);
+    position: relative;
+    display: inline-block;
+  }
+
+  .testimonials h2:after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 3px;
+    background: var(--accent-green);
+  }
+
+  .testimonials-container {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .testimonials-track {
+    display: flex;
+    transition: transform 0.5s ease;
+  }
+
+  .testimonial-slide {
+    flex: 0 0 auto;
+    width: 300px;
+    margin: 0 10px;
+    background-color: rgba(0, 0, 0, 0.3);
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    padding: 15px;
+  }
+
+  .testimonial-slide img {
+    width: 100%;
+    height: 200px;
+    object-fit: contain;
+    border-radius: 8px;
+    margin-bottom: 10px;
+  }
+
+  .testimonial-controls {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  /* Footer */
+  .footer {
+    background-color: var(--secondary-color);
+    padding: 30px 20px;
+    margin-top: 40px;
+  }
+
+  .footer h3 { 
+    color: var(--text-light);
+    margin-bottom: 15px;
+    font-size: 22px;
+  }
+  
+  .footer p { 
+    color: var(--text-light);
+    margin: 8px 0;
+    font-size: 16px;
+  }
+  
+  .footer a { 
+    color: #ffcc00;
+    text-decoration: none;
+    transition: color var(--transition-speed);
+  }
+  
+  .footer a:hover { 
+    color: var(--text-light);
+    text-decoration: underline;
+  }
+
+  .social-links {
+    margin-top: 15px;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+  }
+
+  .social-links a {
+    display: inline-block;
+    width: 40px;
+    height: 40px;
+    background: #333;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background var(--transition-speed);
+  }
+
+  .social-links a:hover {
+    background: #555;
+  }
+
+  /* Responsividade */
+  @media (max-width: 768px) {
+    .search-text {
+      font-size: 16px;
+    }
+    
+    .carousel-container {
+      max-width: 320px;
+    }
+    
+    .carousel img {
+      height: 250px;
+    }
+    
+    .testimonial-slide {
+      width: 280px;
+    }
+    
+    .help-btn {
+      top: auto;
+      bottom: 20px;
+      left: 20px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    header {
+      padding: 10px 15px;
+    }
+    
+    .search-text {
+      font-size: 14px;
+    }
+    
+    .carousel-container {
+      max-width: 280px;
+    }
+    
+    .carousel img {
+      height: 220px;
+    }
+    
+    .testimonial-slide {
+      width: 260px;
+    }
+    
+    .testimonials h2 {
+      font-size: 20px;
+    }
+    
+    .footer {
+      padding: 20px 15px;
+    }
+    
+    .footer h3 {
+      font-size: 20px;
+    }
+    
+    .footer p {
+      font-size: 14px;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .carousel-container {
+      max-width: 250px;
+    }
+    
+    .carousel img {
+      height: 200px;
+    }
+    
+    .testimonial-slide {
+      width: 240px;
+    }
+  }
+
+  /* Animações */
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  
+  .fade-in {
+    animation: fadeIn 0.5s ease-in;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="menu-btn" onclick="toggleMenu(this)">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+  <div class="search-text">O que procura?</div>
+</header>
+
+<!-- Menu de Navegação -->
+<nav class="menu">
+  <ul>
+    <li><a href="index.html" class="activeInício">Início</a>></li>
+    <li><a href="produtos.html" class="produtos">Produtos</a></li>
+    <li><a href="sobre.html" class="sobre">Sobre</a></li>
+    <li><a href="carrinho.html" class="carrinho">Carrinho</a></li>
+  </ul>
+</nav>
+
+<main class="main-content">
+  <!-- Carrossel de produtos -->
+  <div class="carousel-container">
+    <div class="carousel">
+      <img src="https://via.placeholder.com/400x300/6c5ce7/ffffff?text=Protetores" alt="Protetor">
+      <img src="https://via.placeholder.com/400x300/00cec9/ffffff?text=Shorts" alt="Shorts">
+      <img src="https://via.placeholder.com/400x300/fd79a8/ffffff?text=Camisa+UV" alt="Camisa UV">
+      <img src="https://via.placeholder.com/400x300/55efc4/ffffff?text=Protetor+Bucal" alt="Protetor Bucal">
+    </div>
+    <div class="carousel-controls">
+      <button class="carousel-control prev" onclick="moveCarousel(-1)">&#10094;</button>
+      <button class="carousel-control next" onclick="moveCarousel(1)">&#10095;</button>
+    </div>
+    <div class="carousel-indicators">
+      <span class="indicator active" onclick="showSlide(0)"></span>
+      <span class="indicator" onclick="showSlide(1)"></span>
+      <span class="indicator" onclick="showSlide(2)"></span>
+      <span class="indicator" onclick="showSlide(3)"></span>
+    </div>
+  </div>
+
+  <!-- Carrossel de depoimentos -->
+  <section class="testimonials">
+    <h2>Experiência dos nossos clientes</h2>
+    <div class="testimonials-container">
+      <div class="testimonials-track">
+        <div class="testimonial-slide">
+          <img src="https://via.placeholder.com/300x200/333/ffffff?text=Depoimento+1" alt="Depoimento 1">
+          <p>"Produtos de alta qualidade!"</p>
+        </div>
+        <div class="testimonial-slide">
+          <img src="https://via.placeholder.com/300x200/333/ffffff?text=Depoimento+2" alt="Depoimento 2">
+          <p>"Entrega rápida e eficiente."</p>
+        </div>
+        <div class="testimonial-slide">
+          <img src="https://via.placeholder.com/300x200/333/ffffff?text=Depoimento+3" alt="Depoimento 3">
+          <p>"Atendimento excelente!"</p>
+        </div>
+        <div class="testimonial-slide">
+          <img src="https://via.placeholder.com/300x200/333/ffffff?text=Depoimento+4" alt="Depoimento 4">
+          <p>"Recomendo para todos!"</p>
+        </div>
+        <div class="testimonial-slide">
+          <img src="https://via.placeholder.com/300x200/333/ffffff?text=Depoimento+5" alt="Depoimento 5">
+          <p>"Melhor custo-benefício."</p>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-controls">
+      <button class="carousel-control prev" onclick="moveTestimonials(-1)">&#10094;</button>
+      <button class="carousel-control next" onclick="moveTestimonials(1)">&#10095;</button>
+    </div>
+  </section>
+</main>
+
+<!-- Botão flutuante -->
+<div class="help-btn">?
+  <span class="tooltip">Somos uma empresa especializada em equipamentos esportivos de alta qualidade!</span>
+</div>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-content">
+    <h3>GenovaOne</h3>
+    <p>
+      <a href="https://shopee.com.br/genovaone" target="_blank" rel="noopener noreferrer">
+        Visite nossa loja na Shopee
+      </a>
+    </p>
+    <p>Email para contato: 
+      <a href="mailto:lucasgsilvagenova@gmail.com">lucasgsilvagenova@gmail.com</a>
+    </p>
+    <p>Telefone: (11) 97992-7602</p>
+    
+    <div class="social-links">
+      <a href="#" aria-label="Instagram"><span>IG</span></a>
+      <a href="#" aria-label="Facebook"><span>FB</span></a>
+      <a href="#" aria-label="WhatsApp"><span>WA</span></a>
+    </div>
+    
+    <p>&copy; 2025 Todos os direitos reservados</p>
+  </div>
+</footer>
+
+<script>
+  // Menu toggle
+  function toggleMenu(button) {
+    button.classList.toggle('active');
+    const menu = document.querySelector('.menu');
+    menu.classList.toggle('active');
+    
+    // Fechar menu ao clicar fora dele
+    if (menu.classList.contains('active')) {
+      document.addEventListener('click', closeMenuOnClickOutside);
+    } else {
+      document.removeEventListener('click', closeMenuOnClickOutside);
+    }
+  }
+  
+  function closeMenuOnClickOutside(event) {
+    const menu = document.querySelector('.menu');
+    const menuBtn = document.querySelector('.menu-btn');
+    
+    if (!menu.contains(event.target) && !menuBtn.contains(event.target)) {
+      menu.classList.remove('active');
+      menuBtn.classList.remove('active');
+      document.removeEventListener('click', closeMenuOnClickOutside);
+    }
+  }
+
+  // Carrossel de produtos
+  let currentSlide = 0;
+  const carousel = document.querySelector('.carousel');
+  const slides = document.querySelectorAll('.carousel img');
+  const indicators = document.querySelectorAll('.indicator');
+  const totalSlides = slides.length;
+  
+  function updateCarousel() {
+    carousel.style.transform = `translateX(-${currentSlide * 100}%)`;
+    
+    // Atualizar indicadores
+    indicators.forEach((indicator, index) => {
+      indicator.classList.toggle('active', index === currentSlide);
+    });
+  }
+  
+  function moveCarousel(direction) {
+    currentSlide = (currentSlide + direction + totalSlides) % totalSlides;
+    updateCarousel();
+  }
+  
+  function showSlide(index) {
+    currentSlide = index;
+    updateCarousel();
+  }
+  
+  // Auto-play para o carrossel de produtos
+  let carouselInterval = setInterval(() => {
+    moveCarousel(1);
+  }, 4000);
+  
+  // Pausar auto-play quando o usuário interagir
+  carousel.parentElement.addEventListener('mouseenter', () => {
+    clearInterval(carouselInterval);
+  });
+  
+  carousel.parentElement.addEventListener('mouseleave', () => {
+    carouselInterval = setInterval(() => {
+      moveCarousel(1);
+    }, 4000);
+  });
+
+  // Carrossel de depoimentos
+  let currentTestimonial = 0;
+  const testimonialsTrack = document.querySelector('.testimonials-track');
+  const testimonialSlides = document.querySelectorAll('.testimonial-slide');
+  const testimonialsVisible = window.innerWidth < 768 ? 1 : (window.innerWidth < 1024 ? 2 : 3);
+  
+  function updateTestimonials() {
+    const slideWidth = testimonialSlides[0].offsetWidth + 20; // width + margin
+    testimonialsTrack.style.transform = `translateX(-${currentTestimonial * slideWidth}px)`;
+  }
+  
+  function moveTestimonials(direction) {
+    const maxSlides = testimonialSlides.length - testimonialsVisible;
+    currentTestimonial = Math.max(0, Math.min(currentTestimonial + direction, maxSlides));
+    updateTestimonials();
+  }
+  
+  // Ajustar o carrossel de depoimentos ao redimensionar a janela
+  window.addEventListener('resize', () => {
+    updateTestimonials();
+  });
+  
+  // Inicializar
+  document.addEventListener('DOMContentLoaded', () => {
+    updateCarousel();
+    updateTestimonials();
+  });
+</script>
+
+</body>
+</html>
